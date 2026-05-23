@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Keto Progressie</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4ade80">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Keto">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #080c08;
+            --card-bg: #0f140f;
+            --card-border: #1a221a;
+            --card-active: #101a10;
+            --text: #e8f0e8;
+            --muted: #6a7d6a;
+            --accent: #4ade80;
+            --accent-dim: rgba(74, 222, 128, 0.12);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(180deg, #0a180a 0%, var(--bg) 100%);
+            padding: 48px 20px 28px;
+            text-align: center;
+        }
+
+        .header-logo { font-size: 36px; margin-bottom: 6px; }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .header-tagline {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── STREAK ── */
+        .streak-bar {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 28px;
+        }
+
+        .streak-item { text-align: center; }
+
+        .streak-num {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .streak-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .streak-divider {
+            width: 1px;
+            background: var(--card-border);
+            margin: 4px 0;
+        }
+
+        /* ── DATE SETUP ── */
+        .setup-card {
+            margin: 20px 16px;
+            background: var(--card-bg);
+            border: 1px solid #1e2e1e;
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .setup-card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .setup-card p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .date-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .date-input {
+            background: #0d150d;
+            border: 1px solid #2a3a2a;
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 16px;
+            padding: 13px 18px;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+            max-width: 220px;
+            text-align: center;
+        }
+
+        .date-input:focus { border-color: var(--accent); }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 13px 28px;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-green {
+            background: var(--accent);
+            color: #060c06;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid #2a3a2a;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 8px 18px;
+        }
+
+        /* ── STATS ROW ── */
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin: 16px 16px 0;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 3px;
+        }
+
+        /* ── MOTIVATION ── */
+        .motivation-box {
+            margin: 12px 16px 0;
+            background: var(--accent-dim);
+            border: 1px solid rgba(74, 222, 128, 0.2);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .motivation-text {
+            font-size: 13px;
+            color: #86efac;
+            line-height: 1.65;
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* ── MILESTONE CARDS ── */
+        .milestones {
+            padding: 12px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            border-radius: 18px;
+            border: 1px solid var(--card-border);
+            padding: 18px;
+            transition: border-color 0.3s, background 0.3s;
+        }
+
+        .card.completed {
+            background: #0b160b;
+            border-color: #1e3a1e;
+        }
+
+        .card.active {
+            background: var(--card-active);
+            border-color: #233023;
+        }
+
+        .card.upcoming {
+            background: var(--card-bg);
+            opacity: 0.55;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #0d170d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card.completed .card-icon { background: #0f1f0f; }
+
+        .card-text { flex: 1; }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .badge-done  { background: #153515; color: #4ade80; }
+        .badge-active { background: #0d2030; color: #60a5fa; }
+        .badge-soon  { background: #1a1a22; color: #6b7280; }
+
+        /* Progress bar */
+        .progress-wrap { margin-top: 14px; }
+
+        .progress-pct {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            height: 7px;
+            background: #0d170d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        /* Description */
+        .card-body {
+            font-size: 13px;
+            color: #7a8f7a;
+            line-height: 1.65;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .card-done-msg {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .card-evidence {
+            font-size: 11px;
+            color: #3d5a3d;
+            font-style: italic;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* ── RESET ── */
+        .reset-row {
+            text-align: center;
+            padding: 24px 16px 0;
+        }
+
+        /* ── UTILS ── */
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-logo">🥑</div>
+    <div class="header-title">Keto Progressie</div>
+    <div class="header-tagline">Jouw gezondheidsreis — dag voor dag zichtbaar</div>
+    <div class="streak-bar hidden" id="streakBar">
+        <div class="streak-item">
+            <div class="streak-num" id="streakDays">0</div>
+            <div class="streak-label">Dagen op Keto</div>
+        </div>
+        <div class="streak-divider"></div>
+        <div class="streak-item">
+            <div class="streak-num" id="streakHours">0</div>
+            <div class="streak-label">Uur totaal</div>
+        </div>
+    </div>
+</div>
+
+<!-- DATE SETUP -->
+<div class="setup-card" id="setupCard">
+    <h2>📅 Wanneer ben je begonnen?</h2>
+    <p>Vul de dag in waarop jij met keto bent gestart.<br>De app berekent automatisch jouw progressie.</p>
+    <div class="date-row">
+        <input type="date" id="dateInput" class="date-input">
+        <button class="btn btn-green" onclick="saveDate()">Start bijhouden →</button>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent" class="hidden">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-num" id="statCompleted">0</div>
+            <div class="stat-label">Bereikt ✓</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="statActive">0</div>
+            <div class="stat-label">Bezig</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="statUpcoming">0</div>
+            <div class="stat-label">Nog komen</div>
+        </div>
+    </div>
+
+    <!-- Motivation -->
+    <div class="motivation-box">
+        <div class="motivation-text" id="motivationText"></div>
+    </div>
+
+    <!-- Milestone cards -->
+    <div class="milestones" id="milestonesContainer"></div>
+
+    <!-- Reset -->
+    <div class="reset-row">
+        <button class="btn btn-ghost" onclick="resetDate()">Startdatum wijzigen</button>
+    </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const MILESTONES = [
+    {
+        icon: '🔥',
+        title: 'Ketose',
+        subtitle: 'Vetverbranding geactiveerd',
+        dayFrom: 0,
+        dayTo: 5,
+        color: '#f59e0b',
+        description: 'Je lichaam heeft zijn glycogeenvoorraden (opgeslagen suiker) uitgeput en schakelt over op vet als primaire energiebron. De lever begint ketonlichamen aan te maken — de alternatieve brandstof die jouw cellen, maar ook je hersenen, efficiënt kunnen gebruiken.',
+        evidence: 'Onderzoek: bij een koolhydraatinname van <20g/dag bereiken de meeste mensen aantoonbare ketose binnen 3–5 dagen. We houden de bovenkant aan: 5 dagen.',
+        doneMsg: '🔥 Je verbrandt nu actief vet als primaire brandstof!'
+    },
+    {
+        icon: '💧',
+        title: 'Keto-griep Voorbij',
+        subtitle: 'Elektrolyten stabiel, transitie achter de rug',
+        dayFrom: 0,
+        dayTo: 14,
+        color: '#22d3ee',
+        description: 'Bij de start van keto scheiden de nieren meer natrium uit, waardoor ook kalium en magnesium verloren gaan. Dit veroorzaakt de bekende "keto-griep": vermoeidheid, hoofdpijn, nevel in je hoofd. Na 1–2 weken heeft je lichaam zich aangepast en zijn de elektrolyten gestabiliseerd.',
+        evidence: 'Onderzoek: elektrolytenadaptatie bij ketogeen dieet duurt doorgaans 7–14 dagen.',
+        doneMsg: '💧 De transitiefase is voorbij — je lichaam heeft zich aangepast!'
+    },
+    {
+        icon: '📊',
+        title: 'Bloedsuiker Stabiel',
+        subtitle: 'Geen energiepieken en -dalen meer',
+        dayFrom: 0,
+        dayTo: 28,
+        color: '#10b981',
+        description: 'Zonder koolhydraten als brandstof worden de schommelingen in je bloedglucose drastisch kleiner. Insulineproductie normaliseert. Het resultaat: je energie is gelijkmatiger over de dag — geen middagdip, geen plotselinge hongeraanvallen door een bloedsuikercrash.',
+        evidence: 'Onderzoek: aantoonbare bloedsuikerstabilisatie binnen 2–4 weken bij consistent ketogeen eten, ook bij mensen zonder diabetes.',
+        doneMsg: '📊 Stabiele energie de hele dag — geen bloedsuikercrashes meer!'
+    },
+    {
+        icon: '🤫',
+        title: 'Food Noise Verminderd',
+        subtitle: 'Minder obsessief denken over eten en suiker',
+        dayFrom: 7,
+        dayTo: 42,
+        color: '#a78bfa',
+        description: 'Ketonen onderdrukken ghreline — het hongerhormoon dat ook die constante gedachten over eten aanwakkert. De "food noise" in je hoofd, die stem die roept om iets zoets, wordt merkbaar zachter. Dit is wat jij herkent van stoppen met roken: het verlangen krimpt, niet in één keer, maar gestaag.',
+        evidence: 'Onderzoek: ketogeen dieet onderdrukt ghreline significant binnen 2–6 weken. Sterk bewijs voor verminderde eetdrang en minder obsessieve gedachten over eten.',
+        doneMsg: '🤫 De stem die schreeuwt om suiker is veel stiller geworden!'
+    },
+    {
+        icon: '🌟',
+        title: 'Brainfog Verminderd',
+        subtitle: 'Mentale helderheid verbeterd',
+        dayFrom: 7,
+        dayTo: 56,
+        color: '#60a5fa',
+        description: 'Ketonen zijn een efficiëntere en stabielere brandstof voor de hersenen dan glucose. Omdat er geen bloedsuikerschommelingen meer zijn, heeft je brein een constante, betrouwbare energiebron. Concentratie, geheugen en mentale scherpte verbeteren merkbaar.',
+        evidence: 'Onderzoek: cognitieve verbetering wordt consistent gerapporteerd na 4–8 weken ketose. Ketonen leveren ~25% meer ATP per zuurstofmolecule dan glucose.',
+        doneMsg: '🌟 Je hersenen draaien op schone, stabiele ketonenergie!'
+    },
+    {
+        icon: '💪',
+        title: 'Fat Adapted',
+        subtitle: 'Metabole omschakeling volledig voltooid',
+        dayFrom: 21,
+        dayTo: 90,
+        color: '#fb923c',
+        description: 'Fat adaptation is meer dan ketose: je mitochondriën (de energiecentrales van je cellen) hebben hun enzymproductie volledig aangepast voor efficiënte vetverbranding. Je kunt nu langer op vet draaien zonder energiedip, je hebt minder honger, en je energieniveau is stabieler dan ooit.',
+        evidence: 'Onderzoek: fat adaptation duurt 3 weken tot 3 maanden afhankelijk van de persoon en fysiologie. We hanteren de conservatieve bovenkant: 3 maanden (90 dagen).',
+        doneMsg: '💪 Je bent een volwaardige vetverbrandingsmachine — metabolisch omgeschakeld!'
+    },
+    {
+        icon: '🎯',
+        title: 'Insulinegevoeligheid Verbeterd',
+        subtitle: 'Cellen reageren beter op insuline',
+        dayFrom: 14,
+        dayTo: 84,
+        color: '#2dd4bf',
+        description: 'Door de lage koolhydraatinname produceert je alvleesklier minder insuline. Na verloop van tijd reageren je cellen weer beter op insuline — insulineresistentie neemt af. Dit verlaagt het risico op type 2 diabetes en verbetert je algehele metabole gezondheid.',
+        evidence: 'Onderzoek: significante verbetering van insulinegevoeligheid na 8–12 weken ketogeen dieet, ook bij mensen met pre-diabetes of insulineresistentie (Virta Health, 2018).',
+        doneMsg: '🎯 Je insulinegevoeligheid is significant verbeterd!'
+    },
+    {
+        icon: '🛡️',
+        title: 'Ontstekingswaardes Lager',
+        subtitle: 'Chronische inflammatie verminderd',
+        dayFrom: 14,
+        dayTo: 90,
+        color: '#f87171',
+        description: 'Dit is jouw persoonlijke focus. Bèta-hydroxyboterzuur (BHB) — het belangrijkste ketonlichaam — blokkeert aantoonbaar het NLRP3-inflammasoom, een centraal mechanisme van chronische ontsteking. CRP en andere ontstekingsmarkers dalen. Je immuunsysteem raakt minder overbelast, infectiegevoeligheid vermindert.',
+        evidence: 'Onderzoek: Virta Health (2018) toonde significante daling van CRP na 3–6 maanden keto. Gerepliceerd in meerdere studies. BHB als NLRP3-remmer: Youm et al., Nature Medicine, 2015.',
+        doneMsg: '🛡️ Je infectie- en ontstekingswaardes zijn significant gedaald — jouw hoofddoel bereikt!'
+    },
+    {
+        icon: '⚡',
+        title: 'Zenuwstelsel Herstel',
+        subtitle: 'Neuroprotectieve effecten van ketonen',
+        dayFrom: 30,
+        dayTo: 180,
+        color: '#c084fc',
+        description: 'Ketonen stimuleren BDNF (brain-derived neurotrophic factor) — een groeistof die zenuwcellen herstelt en beschermt. Tegelijkertijd vermindert de systemische ontsteking ook de inflammatie rondom zenuwen. Dit is de langste mijlpaal, maar ook een van de meest ingrijpende voor jouw gezondheid op de lange termijn.',
+        evidence: 'Onderzoek: neuroprotectieve effecten van ketonen aangetoond in meerdere studies. Merkbare functionele verbetering doorgaans na 3–6 maanden aanhoudende ketose.',
+        doneMsg: '⚡ Je zenuwstelsel heeft 6 maanden keto bereikt — neuroprotectie op zijn best!'
+    }
+];
+
+const QUOTES = [
+    "Hetzelfde geduld dat je hielp stoppen met roken, brengt je hier ook verder. Je hebt dit al eens gedaan.",
+    "Je lichaam healt nu, op dit moment — ook al voel je het niet altijd. Elke dag telt.",
+    "De suiker liegt. Het belooft genot, maar levert een crash. De keto-weg levert echte energie.",
+    "Vallen en opstaan ís het proces. Niet de uitzondering — het bewijs dat je het serieus probeert.",
+    "Elke keer dat je 'nee' zegt tegen suiker, zeg je 'ja' tegen jezelf. Dat telt.",
+    "Kleine vooruitgang is nog steeds vooruitgang. Kijk naar de balkjes — ze bewegen.",
+    "Jij stopt niet met roken en start niet met keto omdat het makkelijk is. Je doet het omdat jij het waard bent.",
+    "De food noise slinkt. Niet ineens, maar dag na dag. Dat is geen hoop — dat is fysiologie."
+];
+
+// ── LOGIC ────────────────────────────────────────────────────────────────────
+
+let startDate = null;
+
+function init() {
+    const saved = localStorage.getItem('ketoStart');
+    if (saved) {
+        startDate = new Date(saved);
+        render();
+    } else {
+        // Default input = today
+        const today = new Date();
+        document.getElementById('dateInput').value = today.toISOString().split('T')[0];
+        document.getElementById('setupCard').classList.remove('hidden');
+    }
+}
+
+function saveDate() {
+    const val = document.getElementById('dateInput').value;
+    if (!val) return;
+    startDate = new Date(val);
+    localStorage.setItem('ketoStart', val);
+    document.getElementById('setupCard').classList.add('hidden');
+    render();
+}
+
+function resetDate() {
+    if (!confirm('Wil je je startdatum wijzigen? Je progressie wordt herberekend.')) return;
+    localStorage.removeItem('ketoStart');
+    document.getElementById('mainContent').classList.add('hidden');
+    document.getElementById('streakBar').classList.add('hidden');
+    const today = new Date();
+    document.getElementById('dateInput').value = today.toISOString().split('T')[0];
+    document.getElementById('setupCard').classList.remove('hidden');
+}
+
+function daysSince(date) {
+    const ms = Date.now() - date.getTime();
+    return Math.floor(ms / 86400000);
+}
+
+function hoursSince(date) {
+    return Math.floor((Date.now() - date.getTime()) / 3600000);
+}
+
+function render() {
+    const days = Math.max(0, daysSince(startDate));
+    const hours = Math.max(0, hoursSince(startDate));
+
+    // Header streak
+    document.getElementById('streakDays').textContent = days;
+    document.getElementById('streakHours').textContent = hours > 999
+        ? Math.floor(hours / 24) + 'd'
+        : hours;
+    document.getElementById('streakBar').classList.remove('hidden');
+
+    // Random quote
+    document.getElementById('motivationText').textContent =
+        QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+    // Build cards
+    const container = document.getElementById('milestonesContainer');
+    container.innerHTML = '';
+
+    let completed = 0, active = 0, upcoming = 0;
+
+    MILESTONES.forEach(m => {
+        const duration = m.dayTo - m.dayFrom;
+        const elapsed  = Math.max(0, Math.min(days - m.dayFrom, duration));
+        const pct      = Math.min(100, Math.round((elapsed / duration) * 100));
+        const isDone   = days >= m.dayTo;
+        const isActive = !isDone && days >= m.dayFrom;
+
+        if (isDone) completed++;
+        else if (isActive) active++;
+        else upcoming++;
+
+        const stateClass = isDone ? 'completed' : isActive ? 'active' : 'upcoming';
+        const badge      = isDone
+            ? `<span class="badge badge-done">✓ Bereikt</span>`
+            : isActive
+            ? `<span class="badge badge-active">Bezig</span>`
+            : `<span class="badge badge-soon">Dag ${m.dayFrom}</span>`;
+
+        const daysLeft = isDone ? 0 : isActive
+            ? m.dayTo - days
+            : m.dayFrom - days;
+
+        const metaRight = isDone
+            ? `Voltooid na ${m.dayTo} dagen`
+            : isActive
+            ? `Nog ${daysLeft} dag${daysLeft !== 1 ? 'en' : ''}`
+            : `Begint over ${daysLeft} dag${daysLeft !== 1 ? 'en' : ''}`;
+
+        const progressHtml = `
+            <div class="progress-wrap">
+                <div class="progress-pct" style="color:${isDone ? '#4ade80' : m.color}">${pct}%</div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="background:${m.color}" data-w="${pct}"></div>
+                </div>
+                <div class="progress-meta">
+                    <span>Dag ${m.dayFrom}</span>
+                    <span>${metaRight}</span>
+                    <span>Dag ${m.dayTo}</span>
+                </div>
+            </div>`;
+
+        const card = document.createElement('div');
+        card.className = `card ${stateClass}`;
+        card.innerHTML = `
+            <div class="card-top">
+                <div class="card-icon">${m.icon}</div>
+                <div class="card-text">
+                    <div class="card-title">${m.title}</div>
+                    <div class="card-subtitle">${m.subtitle}</div>
+                </div>
+                ${badge}
+            </div>
+            ${progressHtml}
+            <div class="card-body">
+                ${m.description}
+                ${isDone ? `<div class="card-done-msg">${m.doneMsg}</div>` : ''}
+                <div class="card-evidence">📚 ${m.evidence}</div>
+            </div>`;
+
+        container.appendChild(card);
+    });
+
+    // Stats
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statActive').textContent    = active;
+    document.getElementById('statUpcoming').textContent  = upcoming;
+
+    // Show main content
+    document.getElementById('mainContent').classList.remove('hidden');
+
+    // Animate bars after paint
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.querySelectorAll('.progress-fill[data-w]').forEach(el => {
+                el.style.width = el.dataset.w + '%';
+            });
+        });
+    });
+}
+
+init();
+
+// Register service worker for offline support
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
